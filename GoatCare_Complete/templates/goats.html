@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}My Herd{% endblock %}
+{% block page_title %}My Herd{% endblock %}
+
+{% block content %}
+<div class="card">
+
+    <div class="toolbar">
+        {# Search and filters use GET so the filtered page can be bookmarked #}
+        <form method="get" action="{{ url_for('goats') }}" class="filter-form">
+            <input type="text" name="q" value="{{ search }}" placeholder="Search by goat ID or name">
+
+            <select name="breed">
+                <option value="">All breeds</option>
+                {% for b in breeds %}
+                <option value="{{ b }}" {% if b == breed %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="gender">
+                <option value="">All genders</option>
+                <option value="Male" {% if gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if gender == 'Female' %}selected{% endif %}>Female</option>
+            </select>
+
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+            {% if search or breed or gender %}
+            <a href="{{ url_for('goats') }}" class="btn btn-light">Reset</a>
+            {% endif %}
+        </form>
+
+        <a href="{{ url_for('add_goat') }}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Add Goat
+        </a>
+    </div>
+
+    <p class="muted result-count">Showing {{ goat_rows|length }} of {{ total_goats }} goats</p>
+
+    {% if goat_rows %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Goat ID</th>
+                    <th>Name</th>
+                    <th>Breed</th>
+                    <th>Gender</th>
+                    <th>Age</th>
+                    <th>Weight</th>
+                    <th>Health</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for goat in goat_rows %}
+                <tr>
+                    <td><strong>{{ goat['goat_code'] }}</strong></td>
+                    <td>{{ goat['name'] }}</td>
+                    <td>{{ goat['breed'] }}</td>
+                    <td><span class="badge badge-{{ goat['gender']|lower }}">{{ goat['gender'] }}</span></td>
+                    <td>{{ goat['date_of_birth']|goat_age }}</td>
+                    <td>{% if goat['weight'] %}{{ goat['weight'] }} kg{% else %}—{% endif %}</td>
+                    <td>
+                        <span class="badge badge-{{ goat['health_status']|lower|replace(' ', '-') }}">
+                            {{ goat['health_status'] }}
+                        </span>
+                    </td>
+                    <td class="actions">
+                        <a href="{{ url_for('goat_detail', goat_id=goat['id']) }}" class="icon-action" title="View">
+                            <i class="fa-solid fa-eye"></i></a>
+                        <a href="{{ url_for('edit_goat', goat_id=goat['id']) }}" class="icon-action" title="Edit">
+                            <i class="fa-solid fa-pen"></i></a>
+                        <form method="post" action="{{ url_for('delete_goat', goat_id=goat['id']) }}"
+                              data-confirm="Delete {{ goat['name'] }} ({{ goat['goat_code'] }})? Its deworming and vaccination records will also be deleted.">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="icon-action danger" title="Delete">
+                                <i class="fa-solid fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-paw"></i>
+        {% if total_goats == 0 %}
+        <p>You have not registered any goats yet.</p>
+        <a href="{{ url_for('add_goat') }}" class="btn btn-primary">Add your first goat</a>
+        {% else %}
+        <p>No goats match your search or filters.</p>
+        <a href="{{ url_for('goats') }}" class="btn btn-light">Reset filters</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GoatCare{% endblock %} | GoatCare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+{# Reusable block that shows flash messages (success / error / warning) #}
+{% macro flash_messages() %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                <span>{{ message }}</span>
+                <button type="button" class="alert-close" aria-label="Close">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+{% endmacro %}
+
+<body class="{% if g.user %}app-body{% else %}auth-body{% endif %}">
+
+{% if g.user %}
+{# ================= LOGGED-IN LAYOUT: sidebar + content ================= #}
+<div class="app-layout" id="appLayout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-seedling"></i>
+            <span class="nav-text">GoatCare</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}"
+               class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-gauge-high"></i><span class="nav-text">Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('goats') }}"
+               class="nav-link {% if request.endpoint in ['goats', 'add_goat', 'edit_goat', 'goat_detail'] %}active{% endif %}">
+                <i class="fa-solid fa-paw"></i><span class="nav-text">My Herd</span>
+            </a>
+
+            <a href="{{ url_for('deworming') }}" class="nav-link {% if request.endpoint and 'deworming' in request.endpoint %}active{% endif %}"><i class="fa-solid fa-pills"></i><span class="nav-text">Deworming</span></a>
+            <a href="{{ url_for('vaccinations') }}" class="nav-link {% if request.endpoint and 'vaccination' in request.endpoint %}active{% endif %}"><i class="fa-solid fa-syringe"></i><span class="nav-text">Vaccination</span></a>
+            <a href="{{ url_for('reminders') }}" class="nav-link {% if request.endpoint == 'reminders' %}active{% endif %}"><i class="fa-solid fa-bell"></i><span class="nav-text">Reminders &amp; Alerts{% if unread_notifications %} <small class="nav-count">{{ unread_notifications }}</small>{% endif %}</span></a>
+            <a href="{{ url_for('invoices') }}" class="nav-link {% if request.endpoint and 'invoice' in request.endpoint %}active{% endif %}"><i class="fa-solid fa-file-invoice-dollar"></i><span class="nav-text">Billing &amp; Invoices</span></a>
+            <a href="{{ url_for('reports') }}" class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i><span class="nav-text">Reports</span></a>
+            <a href="{{ url_for('settings') }}" class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}"><i class="fa-solid fa-gear"></i><span class="nav-text">Settings</span></a>
+        </nav>
+
+        <form method="post" action="{{ url_for('logout') }}" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="nav-link logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i><span class="nav-text">Logout</span>
+            </button>
+        </form>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main-area">
+        <header class="topbar">
+            <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+            <div class="topbar-user">
+                <i class="fa-solid fa-circle-user"></i>
+                <span>{{ g.user['full_name'] }}</span>
+            </div>
+        </header>
+
+        <main class="content">
+            {{ flash_messages() }}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+{% else %}
+{# ================= LOGGED-OUT LAYOUT: centered card (login/register) ================= #}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="fa-solid fa-seedling"></i>
+            <h1>GoatCare</h1>
+            <p>Goat Deworming &amp; Vaccination Reminder System</p>
+        </div>
+        {{ flash_messages() }}
+        {% block auth_content %}{% endblock %}
+    </div>
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

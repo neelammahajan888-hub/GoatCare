@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit Goat{% else %}Add Goat{% endif %}{% endblock %}
+{% block page_title %}{% if editing %}Edit Goat{% else %}Add Goat{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+
+    {# The same form is used for adding and editing #}
+    <form method="post"
+          action="{% if editing %}{{ url_for('edit_goat', goat_id=goat_id) }}{% else %}{{ url_for('add_goat') }}{% endif %}"
+          novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Goat ID</label>
+                <div class="readonly-box">
+                    {% if editing %}{{ goat_code }}{% else %}Generated automatically when you save{% endif %}
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="name">Goat Name *</label>
+                <input type="text" id="name" name="name" value="{{ goat.name }}" maxlength="60" required autofocus>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="breed">Breed *</label>
+                <input type="text" id="breed" name="breed" value="{{ goat.breed }}"
+                       list="breedList" maxlength="60" required>
+                <datalist id="breedList">
+                    {% for b in breeds %}<option value="{{ b }}">{% endfor %}
+                </datalist>
+            </div>
+            <div class="form-group">
+                <label for="gender">Gender *</label>
+                <select id="gender" name="gender" required>
+                    <option value="">Select gender</option>
+                    <option value="Male" {% if goat.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if goat.gender == 'Female' %}selected{% endif %}>Female</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date_of_birth">Date of Birth</label>
+                <input type="date" id="date_of_birth" name="date_of_birth"
+                       value="{{ goat.date_of_birth }}" max="{{ today }}">
+            </div>
+            <div class="form-group">
+                <label for="weight">Weight (kg)</label>
+                <input type="number" id="weight" name="weight" value="{{ goat.weight }}"
+                       step="0.1" min="0.1" max="300">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="color">Color</label>
+                <input type="text" id="color" name="color" value="{{ goat.color }}" maxlength="40">
+            </div>
+            <div class="form-group">
+                <label for="health_status">Health Status *</label>
+                <select id="health_status" name="health_status" required>
+                    {% for status in health_statuses %}
+                    <option value="{{ status }}"
+                        {% if goat.health_status == status or (not goat.health_status and status == 'Healthy') %}selected{% endif %}>
+                        {{ status }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="purchase_date">Purchase Date</label>
+                <input type="date" id="purchase_date" name="purchase_date"
+                       value="{{ goat.purchase_date }}" max="{{ today }}">
+            </div>
+            <div class="form-group">
+                <label for="purchase_price">Purchase Price (₹)</label>
+                <input type="number" id="purchase_price" name="purchase_price"
+                       value="{{ goat.purchase_price }}" step="0.01" min="0">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Additional Notes</label>
+            <textarea id="notes" name="notes" maxlength="500">{{ goat.notes }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk"></i> {% if editing %}Save Changes{% else %}Add Goat{% endif %}
+            </button>
+            <a href="{% if editing %}{{ url_for('goat_detail', goat_id=goat_id) }}{% else %}{{ url_for('goats') }}{% endif %}"
+               class="btn btn-light">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

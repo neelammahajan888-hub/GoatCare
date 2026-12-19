@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block page_title %}Error {{ code }}{% endblock %}
+
+{# This page is used both when logged in (content) and logged out (auth_content) #}
+{% block content %}
+<div class="card error-card">
+    <h2>{{ code }}</h2>
+    <p>{{ message }}</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Go to home</a>
+</div>
+{% endblock %}
+
+{% block auth_content %}
+<div class="error-card">
+    <h2>{{ code }}</h2>
+    <p>{{ message }}</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Go to home</a>
+</div>
+{% endblock %}

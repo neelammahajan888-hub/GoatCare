@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ goat['name'] }}{% endblock %}
+{% block page_title %}Goat Details{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+    <a href="{{ url_for('goats') }}" class="btn btn-light"><i class="fa-solid fa-arrow-left"></i> Back to herd</a>
+    <a href="{{ url_for('edit_goat', goat_id=goat['id']) }}" class="btn btn-primary">
+        <i class="fa-solid fa-pen"></i> Edit</a>
+    <form method="post" action="{{ url_for('delete_goat', goat_id=goat['id']) }}"
+          data-confirm="Delete {{ goat['name'] }} ({{ goat['goat_code'] }})? Its deworming and vaccination records will also be deleted.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Delete</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="detail-header">
+        <div>
+            <h2>{{ goat['name'] }}</h2>
+            <span class="muted">{{ goat['goat_code'] }}</span>
+        </div>
+        <span class="badge badge-{{ goat['health_status']|lower|replace(' ', '-') }}">{{ goat['health_status'] }}</span>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-item"><span>Breed</span><strong>{{ goat['breed'] }}</strong></div>
+        <div class="detail-item"><span>Gender</span><strong>{{ goat['gender'] }}</strong></div>
+        <div class="detail-item"><span>Date of Birth</span><strong>{{ goat['date_of_birth']|nice_date }}</strong></div>
+        <div class="detail-item"><span>Age</span><strong>{{ goat['date_of_birth']|goat_age }}</strong></div>
+        <div class="detail-item"><span>Weight</span>
+            <strong>{% if goat['weight'] %}{{ goat['weight'] }} kg{% else %}—{% endif %}</strong></div>
+        <div class="detail-item"><span>Color</span><strong>{{ goat['color'] or '—' }}</strong></div>
+        <div class="detail-item"><span>Purchase Date</span><strong>{{ goat['purchase_date']|nice_date }}</strong></div>
+        <div class="detail-item"><span>Purchase Price</span><strong>{{ goat['purchase_price']|rupees }}</strong></div>
+        <div class="detail-item"><span>Registered On</span><strong>{{ goat['created_at'][:10]|nice_date }}</strong></div>
+        <div class="detail-item full"><span>Notes</span><strong>{{ goat['notes'] or '—' }}</strong></div>
+    </div>
+</div>
+
+{# These two tables stay empty until the deworming and vaccination modules are added #}
+<div class="card">
+    <h3 class="section-title"><i class="fa-solid fa-pills"></i> Deworming History</h3>
+    {% if deworming %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Medicine</th><th>Treatment Date</th><th>Next Due</th></tr></thead>
+            <tbody>
+                {% for r in deworming %}
+                <tr>
+                    <td>{{ r['medicine_name'] }}</td>
+                    <td>{{ r['treatment_date']|nice_date }}</td>
+                    <td>{{ r['next_due_date']|nice_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No deworming records yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3 class="section-title"><i class="fa-solid fa-syringe"></i> Vaccination History</h3>
+    {% if vaccinations %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Vaccine</th><th>Vaccination Date</th><th>Next Due</th></tr></thead>
+            <tbody>
+                {% for r in vaccinations %}
+                <tr>
+                    <td>{{ r['vaccine_name'] }}</td>
+                    <td>{{ r['vaccination_date']|nice_date }}</td>
+                    <td>{{ r['next_due_date']|nice_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No vaccination records yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-GoatCare — Goat Deworming & Vaccination Reminder System
+## GoatCare — Goat Deworming & Vaccination Reminder System
 
 GoatCare is a Flask + SQLite farm-management application. It includes account authentication, herd records, deworming and vaccination schedules, reminders, invoices with PDF export, reports and farm settings.
 
